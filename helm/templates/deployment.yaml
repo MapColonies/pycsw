@@ -16,10 +16,16 @@
 {{- /* config.* is in the chart's own ConfigMap, otherwise use existingConfigmap */ -}}
 {{- $existingConfigmapName := $configmapName }}
 {{- if .Values.config.pycswCfg }}
+{{- if .Values.existingConfigmap }}
+{{- fail "set either config.pycswCfg or existingConfigmap, not both" }}
+{{- end }}
 {{- if .Values.profile.name }}
 {{- fail "profile.name needs existingConfigmap (holding profile.py and profile.xsd); it can't be combined with config.pycswCfg" }}
 {{- end }}
 {{- else }}
+{{- if .Values.config.mappings }}
+{{- fail "config.mappings is set but config.pycswCfg is empty; set both, or use existingConfigmap" }}
+{{- end }}
 {{- $existingConfigmapName = include "pycsw.existingConfigmapName" . }}
 {{- end }}
 
