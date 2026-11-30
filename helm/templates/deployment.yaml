@@ -13,8 +13,7 @@
 
 {{- if .Values.enabled -}}
 
-{{- /* config.* is in the chart's own ConfigMap, otherwise use existingConfigmap */ -}}
-{{- $existingConfigmapName := $configmapName }}
+{{- $teamConfigmapName := $configmapName }}
 {{- if .Values.config.pycswCfg }}
 {{- if .Values.existingConfigmap }}
 {{- fail "set either config.pycswCfg or existingConfigmap, not both" }}
@@ -26,7 +25,7 @@
 {{- if .Values.config.mappings }}
 {{- fail "config.mappings is set but config.pycswCfg is empty; set both, or use existingConfigmap" }}
 {{- end }}
-{{- $existingConfigmapName = include "pycsw.existingConfigmapName" . }}
+{{- $teamConfigmapName = include "pycsw.existingConfigmapName" . }}
 {{- end }}
 
 {{- if .Values.authentication.ssl.enabled }}
@@ -197,20 +196,20 @@ spec:
         {{- end }}
         - name: pyscw-config
           configMap:
-              name: {{ $existingConfigmapName }}
+              name: {{ $teamConfigmapName }}
               items:
               - key: "pycsw.cfg"
                 path: "pycsw.cfg"
         - name: pyscw-mappings
           configMap:
-              name: {{ $existingConfigmapName }}
+              name: {{ $teamConfigmapName }}
               items:
               - key: "mappings.py"
                 path: "mappings.py"
         {{- if .Values.profile.name }}
         - name: pycsw-profile
           configMap:
-              name: {{ $existingConfigmapName }}
+              name: {{ $teamConfigmapName }}
               items:
               - key: "profile.py"
                 path: "profile.py"
