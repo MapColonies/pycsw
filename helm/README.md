@@ -137,3 +137,25 @@ automatically — run a rollout restart after changing team config:
 ```bash
 kubectl rollout restart deployment <release>-pycsw-deployment
 ```
+
+### Restart pods automatically on config changes
+
+Instead of `existingConfigmap`, you can pass `pycsw.cfg` and `mappings.py` as
+values. The chart then puts them in its own ConfigMap, so the pods restart
+automatically whenever either file changes:
+
+```yaml
+pycsw:
+  config:
+    pycswCfg: |
+      [server]
+      loglevel={{ .Values.env.loglevel }}
+      ...
+    mappings: |
+      MD_CORE_MODEL = { ... }
+```
+
+`pycswCfg` is rendered as a Helm template with this pycsw instance's values;
+`mappings` is used as is. When `config.pycswCfg` is set, `existingConfigmap` is
+not needed. A custom catalog profile (`profile.name`) still requires
+`existingConfigmap`.

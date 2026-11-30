@@ -39,11 +39,17 @@ mclabels:
 # multiple instances of this chart in the same release (aliased dependencies)
 nameOverride: ""
 
-# REQUIRED: name of a ConfigMap provided by the consuming chart, containing the keys:
+# REQUIRED (or set config below): name of a ConfigMap provided by the consuming chart, containing the keys:
 #   pycsw.cfg    - the pycsw configuration file
 #   mappings.py  - the pycsw field mappings
 # The value may be a template, e.g. '{{ .Release.Name }}-pycsw-config'
 existingConfigmap: ""
+
+# Alternative to existingConfigmap: the file contents as values.
+# Pods restart automatically when they change.
+config:
+  pycswCfg: ""  # pycsw.cfg content, can use {{ .Values.* }}
+  mappings: ""  # mappings.py content
 
 # When name is set, existingConfigmap must also hold profile.py and profile.xsd;
 # build it with "pycsw.profile.validate" so a mappings mismatch fails the render.

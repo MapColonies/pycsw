@@ -18,6 +18,11 @@ data:
   TELEMETRY_METRICS_URL: {{ $metricsUrl }}
   {{ end }}
   uwsgi.ini: {{ tpl (.Files.Get "config/pycswWsgi.ini") . | quote }}
+  {{- /* config passed as values */}}
+  {{- with .Values.config.pycswCfg }}
+  pycsw.cfg: {{ tpl . $ | quote }}
+  mappings.py: {{ required "config.mappings is required when config.pycswCfg is set" $.Values.config.mappings | quote }}
+  {{- end }}
   CORS_ENABLED: {{ .Values.env.cors.enabled | quote }}
   CORS_ALLOWED_HEADERS: {{ include "pycsw.cors.allowedHeaders" . | default (quote "") }}
   CORS_ALLOWED_ORIGIN: {{ .Values.env.cors.allowedOrigin | quote }}

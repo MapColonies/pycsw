@@ -13,7 +13,15 @@
 
 {{- if .Values.enabled -}}
 
-{{- $existingConfigmapName := include "pycsw.existingConfigmapName" . }}
+{{- /* config.* is in the chart's own ConfigMap, otherwise use existingConfigmap */ -}}
+{{- $existingConfigmapName := $configmapName }}
+{{- if .Values.config.pycswCfg }}
+{{- if .Values.profile.name }}
+{{- fail "profile.name needs existingConfigmap (holding profile.py and profile.xsd); it can't be combined with config.pycswCfg" }}
+{{- end }}
+{{- else }}
+{{- $existingConfigmapName = include "pycsw.existingConfigmapName" . }}
+{{- end }}
 
 {{- if .Values.authentication.ssl.enabled }}
 {{- if and .Values.authentication.ssl.useExternal (not .Values.authentication.ssl.externalSecretName) }}
