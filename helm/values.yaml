@@ -108,8 +108,7 @@ env:
   logFormat: >-
     %(h)s %(l)s %(u)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s" %({x-forwarded-for}i)s %(L)s
   bboxPrecisionDigits: 10
-  # pycsw log level, for config.pycswCfg (loglevel={{ .Values.env.loglevel }}):
-  # CRITICAL, ERROR, WARNING, INFO, DEBUG or NOTSET
+  # CRITICAL, ERROR, WARNING, INFO, DEBUG or NOTSET (upper case)
   loglevel: INFO
   uwsgi:
     processes: 6

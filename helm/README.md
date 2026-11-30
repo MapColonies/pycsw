@@ -131,7 +131,8 @@ can be added through the nginx subchart's own values.
 
 ## Config changes and pod restarts
 
-The deployment checksums only the chart-owned ConfigMap (env vars, uwsgi.ini).
+The deployment checksums only the chart-owned ConfigMap (env vars, uwsgi.ini, and
+`pycsw.cfg` / `mappings.py` when `config.*` is set).
 Changes to the team ConfigMap from `existingConfigmap` (`pycsw.cfg`, `mappings.py`) do **not** restart pods
 automatically — run a rollout restart after changing team config:
 
@@ -156,9 +157,18 @@ pycsw:
       MD_CORE_MODEL = { ... }
 ```
 
-A wrapper chart's `values.yaml` can't read files, so put the text there inline.
-When deploying this chart directly with helmfile, you can load the files instead:
-`pycswCfg: {{ readFile "pycsw/pycsw.cfg" | quote }}`
+Values can't read files, so either put the text inline in the wrapper's
+`values.yaml`, or load the files when deploying the wrapper, e.g. in helmfile
+`.gotmpl` values (paths are relative to that file):
+
+```yaml
+pycsw:
+  config:
+    pycswCfg: {{ readFile "pycsw/pycsw.cfg" | quote }}
+    mappings: {{ readFile "pycsw/mappings.py" | quote }}
+```
+
+or with `helm --set-file pycsw.config.pycswCfg=… --set-file pycsw.config.mappings=…`.
 
 `pycswCfg` is rendered as a Helm template with this pycsw instance's values;
 `mappings` is used as is. When `config.pycswCfg` is set, `existingConfigmap` is
