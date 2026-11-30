@@ -13,7 +13,20 @@
 
 {{- if .Values.enabled -}}
 
-{{- $existingConfigmapName := include "pycsw.existingConfigmapName" . }}
+{{- $teamConfigmapName := $configmapName }}
+{{- if .Values.config.pycswCfg }}
+{{- if .Values.existingConfigmap }}
+{{- fail "set either config.pycswCfg or existingConfigmap, not both" }}
+{{- end }}
+{{- if .Values.profile.name }}
+{{- fail "profile.name needs existingConfigmap (holding profile.py and profile.xsd); it can't be combined with config.pycswCfg" }}
+{{- end }}
+{{- else }}
+{{- if .Values.config.mappings }}
+{{- fail "config.mappings is set but config.pycswCfg is empty; set both, or use existingConfigmap" }}
+{{- end }}
+{{- $teamConfigmapName = include "pycsw.existingConfigmapName" . }}
+{{- end }}
 
 {{- if .Values.authentication.ssl.enabled }}
 {{- if and .Values.authentication.ssl.useExternal (not .Values.authentication.ssl.externalSecretName) }}
@@ -183,20 +196,20 @@ spec:
         {{- end }}
         - name: pyscw-config
           configMap:
-              name: {{ $existingConfigmapName }}
+              name: {{ $teamConfigmapName }}
               items:
               - key: "pycsw.cfg"
                 path: "pycsw.cfg"
         - name: pyscw-mappings
           configMap:
-              name: {{ $existingConfigmapName }}
+              name: {{ $teamConfigmapName }}
               items:
               - key: "mappings.py"
                 path: "mappings.py"
         {{- if .Values.profile.name }}
         - name: pycsw-profile
           configMap:
-              name: {{ $existingConfigmapName }}
+              name: {{ $teamConfigmapName }}
               items:
               - key: "profile.py"
                 path: "profile.py"

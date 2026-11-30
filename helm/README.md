@@ -20,8 +20,9 @@ dependencies:
 ## Team configuration contract
 
 The chart does **not** ship `pycsw.cfg` or `mappings.py` — these are team-specific.
-Your wrapper chart must provide a ConfigMap containing both keys and pass its name
-via `existingConfigmap` (the value may be a template):
+Your wrapper chart must provide them, either as a ConfigMap containing both keys,
+passed by name via `existingConfigmap` (the value may be a template), or as values
+(see [Restart pods automatically on config changes](#restart-pods-automatically-on-config-changes)):
 
 ```yaml
 # wrapper values.yaml
@@ -40,7 +41,7 @@ data:
   mappings.py: {{ .Files.Get "config/mappings.py" | quote }}
 ```
 
-Rendering fails with a clear error when `existingConfigmap` is not set.
+Rendering fails with a clear error when neither `existingConfigmap` nor `config.pycswCfg` is set.
 
 ### Custom catalog profile
 
@@ -99,7 +100,7 @@ table=${DB_SCHEMA}.records
 
 | Value | Meaning |
 |---|---|
-| `existingConfigmap` | name of the team ConfigMap (required) |
+| `existingConfigmap` | name of the team ConfigMap (required unless `config.*` is set) |
 | `env.db.schema` | catalog schema, e.g. `RasterCatalogManager` |
 | `mclabels.owner`, `mclabels.gisDomain` | team labels |
 | `nginx.authorization.domain` | OPA authorization domain |
@@ -115,7 +116,7 @@ must set:
 | Value | Meaning |
 |---|---|
 | `nameOverride` | distinct pycsw resource names and selector labels |
-| `existingConfigmap` | its own team ConfigMap |
+| `existingConfigmap` or `config.*` | its own team config |
 | `nginx.nameOverride` | distinct nginx selector labels (nginx >=2.2.1 derives pod selectors from it — identical values make services select each other's pods) |
 | `nginx.fullnameOverride` | distinct nginx resource names |
 | `nginx.extraVolumes` | point at the instance's own nginx configmap: `{{ .Release.Name }}-<nameOverride>-nginx-configmap` |
@@ -130,10 +131,46 @@ can be added through the nginx subchart's own values.
 
 ## Config changes and pod restarts
 
-The deployment checksums only the chart-owned ConfigMap (env vars, uwsgi.ini).
-Changes to the team ConfigMap (`pycsw.cfg`, `mappings.py`) do **not** restart pods
+The deployment checksums only the chart-owned ConfigMap (env vars, uwsgi.ini, and
+`pycsw.cfg` / `mappings.py` when `config.*` is set).
+Changes to the team ConfigMap from `existingConfigmap` (`pycsw.cfg`, `mappings.py`) do **not** restart pods
 automatically — run a rollout restart after changing team config:
 
 ```bash
 kubectl rollout restart deployment <release>-pycsw-deployment
 ```
+
+### Restart pods automatically on config changes
+
+Instead of `existingConfigmap`, you can pass `pycsw.cfg` and `mappings.py` as
+values. The chart then puts them in its own ConfigMap, so the pods restart
+automatically whenever either file changes:
+
+```yaml
+pycsw:
+  config:
+    pycswCfg: |
+      [server]
+      loglevel={{ .Values.env.loglevel }}
+      ...
+    mappings: |
+      MD_CORE_MODEL = { ... }
+```
+
+Values can't read files, so either put the text inline in the wrapper's
+`values.yaml`, or load the files when deploying the wrapper, e.g. in helmfile
+`.gotmpl` values (paths are relative to that file):
+
+```yaml
+pycsw:
+  config:
+    pycswCfg: {{ readFile "pycsw/pycsw.cfg" | quote }}
+    mappings: {{ readFile "pycsw/mappings.py" | quote }}
+```
+
+or with `helm --set-file pycsw.config.pycswCfg=… --set-file pycsw.config.mappings=…`.
+
+`pycswCfg` is rendered as a Helm template with this pycsw instance's values;
+`mappings` is used as is. When `config.pycswCfg` is set, `existingConfigmap` is
+not needed. A custom catalog profile (`profile.name`) still requires
+`existingConfigmap`.
