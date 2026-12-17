@@ -140,7 +140,7 @@ Fails rendering when not provided.
 */}}
 {{- define "pycsw.existingConfigmapName" -}}
 {{- $name := include "common.tplvalues.render" (dict "value" .Values.existingConfigmap "context" .) -}}
-{{- required "existingConfigmap is required: set it to the name of a ConfigMap containing the keys pycsw.cfg and mappings.py (provided by the consuming chart)" $name -}}
+{{- required "team config is required: set config.pycswCfg and config.mappings, or existingConfigmap to the name of a ConfigMap containing the keys pycsw.cfg and mappings.py (provided by the consuming chart)" $name -}}
 {{- end -}}
 
 {{/*
