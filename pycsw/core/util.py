@@ -32,10 +32,12 @@
 #
 # =================================================================
 
+import importlib.util
 import os
 import re
 import datetime
 import logging
+import threading
 import time
 
 from urllib.request import Request, urlopen
@@ -57,6 +59,9 @@ ranking_query_geometry = ''
 _filename_ascii_strip_re = re.compile(r'[^A-Za-z0-9_.-]')
 _windows_device_files = ('CON', 'AUX', 'COM1', 'COM2', 'COM3', 'COM4', 'LPT1',
                          'LPT2', 'LPT3', 'PRN', 'NUL')
+
+_mappings_modules = {}
+_mappings_lock = threading.Lock()
 
 
 def get_today_and_now():
@@ -392,3 +397,22 @@ def secure_filename(filename):
         filename = '_' + filename
 
     return filename
+
+
+def load_mappings_module(module):
+    """Load a repository mappings module, from a file path or dotted name,
+    once per process"""
+
+    # every request shares the returned module: treat it as read-only
+    with _mappings_lock:
+        if module not in _mappings_modules:
+            if os.sep in module:  # filepath
+                modulename = os.path.splitext(os.path.basename(module))[0]
+                spec = importlib.util.spec_from_file_location(
+                    modulename, module)
+                mappings = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mappings)
+                _mappings_modules[module] = mappings
+            else:  # dotted name
+                _mappings_modules[module] = __import__(module, fromlist=[''])
+        return _mappings_modules[module]
