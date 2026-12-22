@@ -32,7 +32,7 @@
 #
 # =================================================================
 
-import imp
+import importlib.util
 import os
 import re
 import datetime
@@ -403,13 +403,16 @@ def load_mappings_module(module):
     """Load a repository mappings module, from a file path or dotted name,
     once per process"""
 
-    # imp.load_source re-executes the module in place; concurrent reloads
-    # in one process race on sys.modules and fail
+    # every request shares the returned module: treat it as read-only
     with _mappings_lock:
         if module not in _mappings_modules:
             if os.sep in module:  # filepath
-                modulename = os.path.splitext(module)[0].replace(os.sep, '.')
-                _mappings_modules[module] = imp.load_source(modulename, module)
+                modulename = os.path.splitext(os.path.basename(module))[0]
+                spec = importlib.util.spec_from_file_location(
+                    modulename, module)
+                mappings = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mappings)
+                _mappings_modules[module] = mappings
             else:  # dotted name
                 _mappings_modules[module] = __import__(module, fromlist=[''])
         return _mappings_modules[module]
