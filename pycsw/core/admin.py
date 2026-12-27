@@ -115,15 +115,7 @@ def setup_db(database, table, home, create_sfsql_tables=True, create_plpythonu_f
     LOGGER.info('Creating table %s', table_name)
 
     if mappings_filepath:
-        import imp
-        module = mappings_filepath
-        if os.sep in module:  # filepath
-            modulename = '%s' % os.path.splitext(module)[0].replace(
-                os.sep, '.')
-            mappings_module = imp.load_source(modulename, module)
-        else:  # dotted name
-            mappings_module = __import__(module, fromlist=[''])
-        
+        mappings_module = util.load_mappings_module(mappings_filepath)
         mappings = mappings_module.MD_CORE_MODEL['mappings']
     else: 
         context = config.StaticContext()

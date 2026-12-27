@@ -191,14 +191,8 @@ class Csw(object):
         if self.config.has_option('repository', 'mappings'):
             # override default repository mappings
             try:
-                import imp
                 module = self.config.get('repository', 'mappings')
-                if os.sep in module:  # filepath
-                    modulename = '%s' % os.path.splitext(module)[0].replace(
-                        os.sep, '.')
-                    mappings = imp.load_source(modulename, module)
-                else:  # dotted name
-                    mappings = __import__(module, fromlist=[''])
+                mappings = util.load_mappings_module(module)
                 LOGGER.info('Loading custom repository mappings '
                              'from %s', module)
                 self.context.md_core_model = mappings.MD_CORE_MODEL

@@ -60,7 +60,7 @@ pycsw's runtime configuration is defined by ``default.cfg``.  pycsw ships with a
 
 - **database**: the full file path to the metadata database, in database URL format (see http://docs.sqlalchemy.org/en/latest/core/engines.html#database-urls)
 - **table**: the table name for metadata records (default is ``records``).  If you are using PostgreSQL with a DB schema other than ``public``, qualify the table like ``myschema.table``
-- **mappings**: custom repository mappings (see :ref:`custom_repository`)
+- **mappings**: custom repository mappings (see :ref:`custom_repository`).  The mappings are loaded once per process, so restart pycsw (every uWSGI worker) after editing the mappings file
 - **source**: the source of this repository only if not local (e.g. :ref:`geonode`, :ref:`odc`).  Supported values are ``geonode``, ``odc``
 - **filter**: server side database filter to apply as mask to all CSW requests (see :ref:`repofilters`)
 
