@@ -1,5 +1,17 @@
 # Changelog
 
+## [7.0.6](https://github.com/MapColonies/pycsw/compare/v7.0.5...v7.0.6) (2026-12-27)
+
+
+### Helm Changes
+
+* **deps:** bump nginx subchart 2.5.0 -&gt; 2.6.1 ([#148](https://github.com/MapColonies/pycsw/issues/148)) ([86bbdd4](https://github.com/MapColonies/pycsw/commit/86bbdd4e7105cfa192e3a306d9cdec56a70d1573))
+
+
+### Dependency Updates
+
+* bump uWSGI 2.0.20 -&gt; 2.0.28 (MAPCO-13193) ([#151](https://github.com/MapColonies/pycsw/issues/151)) ([54d3848](https://github.com/MapColonies/pycsw/commit/54d3848fff16dd9158d70587793547fa58c20b6a))
+
 ## [7.0.5](https://github.com/MapColonies/pycsw/compare/v7.0.4...v7.0.5) (2026-11-25)
 
 
