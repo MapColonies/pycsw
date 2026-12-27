@@ -4,8 +4,8 @@ description: >-
   Common Helm chart for pycsw service, consumed as a dependency by team
   deployment charts
 type: application
-version: 7.0.5
-appVersion: 7.0.5
+version: 7.0.6
+appVersion: 7.0.6
 dependencies:
   - name: nginx
     version: 2.6.1
