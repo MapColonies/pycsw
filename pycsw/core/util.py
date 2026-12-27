@@ -32,6 +32,7 @@
 #
 # =================================================================
 
+import importlib.machinery
 import importlib.util
 import os
 import re
@@ -408,8 +409,10 @@ def load_mappings_module(module):
         if module not in _mappings_modules:
             if os.sep in module:  # filepath
                 modulename = os.path.splitext(os.path.basename(module))[0]
-                spec = importlib.util.spec_from_file_location(
+                loader = importlib.machinery.SourceFileLoader(
                     modulename, module)
+                spec = importlib.util.spec_from_file_location(
+                    modulename, module, loader=loader)
                 mappings = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mappings)
                 _mappings_modules[module] = mappings

@@ -267,6 +267,18 @@ def test_load_mappings_module_from_filepath(mappings_file):
     assert module.MD_CORE_MODEL['mappings']['pycsw:Identifier'] == 'id'
 
 
+@pytest.mark.parametrize('filename', ['mappings.cfg', 'mappings'])
+def test_load_mappings_module_from_filepath_without_py_suffix(tmp_path,
+                                                              filename):
+    path = tmp_path / filename
+    path.write_text(MAPPINGS)
+    try:
+        module = util.load_mappings_module(str(path))
+        assert module.MD_CORE_MODEL['mappings']['pycsw:Identifier'] == 'id'
+    finally:
+        util._mappings_modules.pop(str(path), None)
+
+
 def test_load_mappings_module_from_dotted_name():
     module = util.load_mappings_module('pycsw.core.config')
     assert hasattr(module, 'StaticContext')
@@ -276,9 +288,9 @@ def test_load_mappings_module_loads_file_once(mappings_file, monkeypatch):
     calls = []
     spec_from_file_location = util.importlib.util.spec_from_file_location
 
-    def counting_spec_from_file_location(name, path):
+    def counting_spec_from_file_location(name, path, **kwargs):
         calls.append(path)
-        return spec_from_file_location(name, path)
+        return spec_from_file_location(name, path, **kwargs)
 
     monkeypatch.setattr(util.importlib.util, 'spec_from_file_location',
                         counting_spec_from_file_location)
